@@ -31,7 +31,7 @@
     <span>&copy; <?= date('Y') ?> BookIt. Všetky práva vyhradené.</span>
     <nav class="footer-nav" aria-label="Pätička">
         <a href="#">O nás</a>
-        <a href="#">Kontakt</a>
+        <a href="<?= $link->url('home.contact') ?>">Kontakt</a>
         <a href="#">Podmienky používania</a>
     </nav>
 </footer>
