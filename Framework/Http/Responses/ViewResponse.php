@@ -65,6 +65,7 @@ class ViewResponse extends Response
     protected function generate(): void
     {
         $this->sendSecurityPolicy();
+        header('Content-Type: text/html; charset=UTF-8');
 
         // View helpers available in all views
         $viewHelpers = [

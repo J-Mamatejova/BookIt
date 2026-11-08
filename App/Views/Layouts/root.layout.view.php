@@ -17,6 +17,7 @@
     <nav class="main-nav" aria-label="Hlavná navigácia">
         <a href="<?= $link->url('home.index') ?>">Domov</a>
         <a href="<?= $link->url('home.index') ?>">Vyhľadať služby</a>
+        <a href="<?= $link->url('service.index') ?>">Správa služieb</a>
         <a href="<?= $link->url('home.index') ?>">Moje rezervácie</a>
     </nav>
     <div class="account-actions">

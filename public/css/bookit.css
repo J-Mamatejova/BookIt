@@ -85,6 +85,79 @@ button.button-dark {
     width: 90%;
 }
 
+.narrow-content {
+    max-width: 850px;
+}
+
+.page-heading {
+    align-items: center;
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 32px;
+}
+
+.page-heading h1 {
+    margin-bottom: 8px;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+.services-table {
+    border-collapse: collapse;
+    width: 100%;
+}
+
+.services-table th,
+.services-table td {
+    border-bottom: 1px solid var(--border);
+    padding: 16px 12px;
+    text-align: left;
+    vertical-align: top;
+}
+
+.services-table th {
+    background: var(--light);
+}
+
+.table-actions {
+    white-space: nowrap;
+}
+
+.table-actions .button {
+    padding: 8px 12px;
+}
+
+.danger-button {
+    color: #a12626;
+}
+
+.service-form {
+    display: grid;
+    gap: 10px;
+    margin-top: 30px;
+}
+
+.service-form label {
+    font-weight: bold;
+    margin-top: 12px;
+}
+
+.service-form input,
+.service-form textarea {
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    font: inherit;
+    padding: 12px;
+    width: 100%;
+}
+
+.service-form button {
+    justify-self: start;
+    margin-top: 18px;
+}
+
 h1,
 h2,
 h3,
