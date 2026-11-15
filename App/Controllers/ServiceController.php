@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Models\Service;
+use App\Models\Provider;
 use Framework\Core\BaseController;
 use Framework\Http\Request;
 use Framework\Http\Responses\Response;
@@ -29,6 +30,7 @@ class ServiceController extends BaseController
 
         return $this->html([
             'service' => $service,
+            'providers' => Provider::getAll(orderBy: 'name ASC'),
         ]);
     }
 
@@ -50,6 +52,7 @@ class ServiceController extends BaseController
 
         return $this->html([
             'service' => $service,
+            'providers' => Provider::getAll(orderBy: 'name ASC'),
         ]);
     }
 

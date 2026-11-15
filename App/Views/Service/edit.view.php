@@ -2,6 +2,7 @@
 
 /** @var \Framework\Support\LinkGenerator $link */
 /** @var \App\Models\Service $service */
+/** @var \App\Models\Provider[] $providers */
 ?>
 <main class="page-content narrow-content">
     <a class="back-link" href="<?= htmlspecialchars($link->url('service.index')) ?>">← Späť na zoznam služieb</a>
@@ -20,6 +21,16 @@
 
         <label for="duration">Trvanie (minúty)</label>
         <input id="duration" name="duration" type="number" min="1" step="1" value="<?= htmlspecialchars($service->duration) ?>" required>
+
+        <label for="providerId">Poskytovateľ</label>
+        <select id="providerId" name="providerId" required>
+            <?php foreach ($providers as $provider): ?>
+                <option value="<?= htmlspecialchars($provider->id) ?>"
+                    <?= (int)$service->providerId === (int)$provider->id ? 'selected' : '' ?>>
+                    <?= htmlspecialchars($provider->name) ?> (<?= htmlspecialchars($provider->city) ?>)
+                </option>
+            <?php endforeach; ?>
+        </select>
 
         <button class="button-dark" type="submit">Uložiť zmeny</button>
     </form>

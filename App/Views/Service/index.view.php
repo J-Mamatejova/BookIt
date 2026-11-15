@@ -23,6 +23,7 @@
                     <th>Opis</th>
                     <th>Cena</th>
                     <th>Trvanie</th>
+                    <th>Poskytovateľ</th>
                     <th>Akcie</th>
                 </tr>
                 </thead>
@@ -33,6 +34,10 @@
                         <td><?= htmlspecialchars($service->description) ?></td>
                         <td><?= htmlspecialchars(number_format((float)$service->price, 2, ',', ' ')) ?> €</td>
                         <td><?= htmlspecialchars($service->duration) ?> min</td>
+                        <td>
+                            <?php $provider = $service->getProvider(); ?>
+                            <?= $provider !== null ? htmlspecialchars($provider->name) : 'Nepriradený' ?>
+                        </td>
                         <td class="table-actions">
                             <a class="button" href="<?= htmlspecialchars($link->url('service.edit', ['id' => $service->id])) ?>">Upraviť</a>
                             <a class="button danger-button"
