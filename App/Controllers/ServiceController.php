@@ -3,17 +3,40 @@
 namespace App\Controllers;
 
 use App\Models\Service;
-use App\Models\Provider;
 use Framework\Core\BaseController;
+use Framework\Http\HttpException;
 use Framework\Http\Request;
 use Framework\Http\Responses\Response;
 
 class ServiceController extends BaseController
 {
+    public function authorize(Request $request, string $action): bool
+    {
+        if (!$this->user->isLoggedIn() || $this->user->getRole() !== 'provider') {
+            return false;
+        }
+
+        if (in_array($action, ['index', 'create'], true)) {
+            return $this->user->getProviderId() !== null;
+        }
+
+        if (in_array($action, ['edit', 'delete'], true)) {
+            $service = Service::getOne((int)$request->get('id'));
+            return $service !== null
+                && (int)$service->providerId === $this->user->getProviderId();
+        }
+
+        return false;
+    }
+
     public function index(Request $request): Response
     {
         return $this->html([
-            'services' => Service::getAll(orderBy: 'name ASC'),
+            'services' => Service::getAll(
+                'provider_id = ?',
+                [$this->user->getProviderId()],
+                'name ASC'
+            ),
         ]);
     }
 
@@ -22,7 +45,8 @@ class ServiceController extends BaseController
         $service = new Service();
 
         if ($request->isPost()) {
-            $service->setFromRequest($request);
+            $service->setFromRequest($request, ['name', 'description', 'price', 'duration']);
+            $service->providerId = $this->user->getProviderId();
             $service->save();
 
             return $this->redirect($this->url('service.index'));
@@ -30,7 +54,6 @@ class ServiceController extends BaseController
 
         return $this->html([
             'service' => $service,
-            'providers' => Provider::getAll(orderBy: 'name ASC'),
         ]);
     }
 
@@ -44,7 +67,7 @@ class ServiceController extends BaseController
         }
 
         if ($request->isPost()) {
-            $service->setFromRequest($request);
+            $service->setFromRequest($request, ['name', 'description', 'price', 'duration']);
             $service->save();
 
             return $this->redirect($this->url('service.index'));
@@ -52,12 +75,14 @@ class ServiceController extends BaseController
 
         return $this->html([
             'service' => $service,
-            'providers' => Provider::getAll(orderBy: 'name ASC'),
         ]);
     }
 
     public function delete(Request $request): Response
     {
+        if (!$request->isPost()) {
+            throw new HttpException(405);
+        }
         $id = (int)$request->get('id');
         $service = Service::getOne($id);
 

@@ -6,10 +6,9 @@
 <main class="page-content">
     <div class="page-heading">
         <div>
-            <h1>Správa poskytovateľov</h1>
-            <p class="lead">Prehľad prevádzok a poskytovateľov služieb.</p>
+            <h1>Profil poskytovateľa</h1>
+            <p class="lead">Vaše údaje o prevádzke.</p>
         </div>
-        <a class="button button-dark" href="<?= htmlspecialchars($link->url('provider.create')) ?>">Pridať poskytovateľa</a>
     </div>
 
     <?php if (count($providers) === 0): ?>
@@ -47,10 +46,7 @@
                             <?php endif; ?>
                         </td>
                         <td class="table-actions">
-                            <a class="button" href="<?= htmlspecialchars($link->url('provider.edit', ['id' => $provider->id])) ?>">Upraviť</a>
-                            <a class="button danger-button"
-                               href="<?= htmlspecialchars($link->url('provider.delete', ['id' => $provider->id])) ?>"
-                               onclick="return confirm('Naozaj chcete vymazať tohto poskytovateľa aj jeho služby?');">Vymazať</a>
+                            <a class="button" href="<?= htmlspecialchars($link->url('provider.edit', ['id' => $provider->id])) ?>">Upraviť profil</a>
                         </td>
                     </tr>
                 <?php endforeach; ?>

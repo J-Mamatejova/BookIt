@@ -3,71 +3,146 @@
 namespace App\Controllers;
 
 use App\Configuration;
-use Exception;
 use Framework\Core\BaseController;
+use Framework\DB\Connection;
 use Framework\Http\Request;
 use Framework\Http\Responses\Response;
-use Framework\Http\Responses\ViewResponse;
+use PDOException;
 
-/**
- * Class AuthController
- *
- * This controller handles authentication actions such as login, logout, and redirection to the login page. It manages
- * user sessions and interactions with the authentication system.
- *
- * @package App\Controllers
- */
 class AuthController extends BaseController
 {
-    /**
-     * Redirects to the login page.
-     *
-     * This action serves as the default landing point for the authentication section of the application, directing
-     * users to the login URL specified in the configuration.
-     *
-     * @return Response The response object for the redirection to the login page.
-     */
+    public function authorize(Request $request, string $action): bool
+    {
+        return in_array($action, ['index', 'login', 'register', 'logout'], true);
+    }
+
     public function index(Request $request): Response
     {
         return $this->redirect(Configuration::LOGIN_URL);
     }
 
-    /**
-     * Authenticates a user and processes the login request.
-     *
-     * This action handles user login attempts. If the login form is submitted, it attempts to authenticate the user
-     * with the provided credentials. Upon successful login, the user is redirected to the admin dashboard.
-     * If authentication fails, an error message is displayed on the login page.
-     *
-     * @return Response The response object which can either redirect on success or render the login view with
-     *                  an error message on failure.
-     * @throws Exception If the parameter for the URL generator is invalid throws an exception.
-     */
     public function login(Request $request): Response
     {
-        $logged = null;
+        $message = null;
         if ($request->hasValue('submit')) {
-            $logged = $this->app->getAuthenticator()->login($request->value('username'), $request->value('password'));
-            if ($logged) {
-                return $this->redirect($this->url("admin.index"));
+            $username = $request->post('username');
+            $password = $request->post('password');
+            $authenticator = $this->app->getAuthenticator();
+
+            if (is_string($username) && is_string($password) && $authenticator !== null
+                && $authenticator->login(trim($username), $password)
+            ) {
+                return $this->redirect($this->userDestination());
+            }
+            $message = 'Používateľské meno alebo heslo nie je správne.';
+        }
+
+        return $this->html(compact('message'));
+    }
+
+    public function register(Request $request): Response
+    {
+        $message = null;
+        $formValues = [
+            'username' => '',
+            'role' => 'customer',
+            'provider_name' => '',
+            'address' => '',
+            'city' => '',
+            'description' => '',
+        ];
+        if ($request->hasValue('submit')) {
+            $usernameValue = $request->post('username');
+            $password = $request->post('password');
+            $passwordConfirm = $request->post('password_confirm');
+            $role = $request->post('role');
+            $providerNameValue = $request->post('provider_name');
+            $addressValue = $request->post('address');
+            $cityValue = $request->post('city');
+            $descriptionValue = $request->post('description');
+            $username = is_string($usernameValue) ? trim($usernameValue) : '';
+            $providerName = is_string($providerNameValue) ? trim($providerNameValue) : '';
+            $address = is_string($addressValue) ? trim($addressValue) : '';
+            $city = is_string($cityValue) ? trim($cityValue) : '';
+            $description = is_string($descriptionValue) ? trim($descriptionValue) : '';
+            $formValues = [
+                'username' => $username,
+                'role' => is_string($role) ? $role : 'customer',
+                'provider_name' => $providerName,
+                'address' => $address,
+                'city' => $city,
+                'description' => $description,
+            ];
+
+            if ($username === '' || strlen($username) > 190) {
+                $message = 'Zadajte používateľské meno alebo e-mail (najviac 190 znakov).';
+            } elseif (!is_string($password) || strlen($password) < 8) {
+                $message = 'Heslo musí obsahovať aspoň 8 znakov.';
+            } elseif (!is_string($passwordConfirm) || $password !== $passwordConfirm) {
+                $message = 'Zadané heslá sa nezhodujú.';
+            } elseif (!in_array($role, ['customer', 'provider'], true)) {
+                $message = 'Vyberte platný typ účtu.';
+            } elseif ($role === 'provider'
+                && ($providerName === '' || $address === '' || $city === '')
+            ) {
+                $message = 'Pre poskytovateľa vyplňte názov, adresu a mesto.';
+            } elseif (strlen($providerName) > 150 || strlen($address) > 255 || strlen($city) > 100) {
+                $message = 'Niektorý údaj poskytovateľa je príliš dlhý.';
+            } else {
+                $connection = Connection::getInstance();
+                try {
+                    $connection->beginTransaction();
+                    $providerId = null;
+                    if ($role === 'provider') {
+                        $statement = $connection->prepare(
+                            'INSERT INTO providers (name, address, city, description) VALUES (?, ?, ?, ?)'
+                        );
+                        $statement->execute([$providerName, $address, $city, $description]);
+                        $providerId = (int)$connection->lastInsertId();
+                    }
+
+                    $statement = $connection->prepare(
+                        'INSERT INTO users (username, password, role, provider_id) VALUES (?, ?, ?, ?)'
+                    );
+                    $statement->execute([
+                        $username,
+                        password_hash($password, PASSWORD_DEFAULT),
+                        $role,
+                        $providerId,
+                    ]);
+                    $connection->commit();
+
+                    $authenticator = $this->app->getAuthenticator();
+                    if ($authenticator !== null && $authenticator->login($username, $password)) {
+                        return $this->redirect($this->userDestination());
+                    }
+                    return $this->redirect(Configuration::LOGIN_URL);
+                } catch (PDOException $exception) {
+                    if ($connection->inTransaction()) {
+                        $connection->rollBack();
+                    }
+                    if ($exception->getCode() === '23000') {
+                        $message = 'Používateľské meno alebo e-mail už niekto používa.';
+                    } else {
+                        throw $exception;
+                    }
+                }
             }
         }
 
-        $message = $logged === false ? 'Bad username or password' : null;
-        return $this->html(compact("message"));
+        return $this->html(compact('message', 'formValues'));
     }
 
-    /**
-     * Logs out the current user.
-     *
-     * This action terminates the user's session and redirects them to a view. It effectively clears any authentication
-     * tokens or session data associated with the user.
-     *
-     * @return ViewResponse The response object that renders the logout view.
-     */
     public function logout(Request $request): Response
     {
-        $this->app->getAuthenticator()->logout();
-        return $this->html();
+        $this->app->getAuthenticator()?->logout();
+        return $this->redirect($this->url('home.index'));
+    }
+
+    private function userDestination(): string
+    {
+        return $this->app->getAppUser()->getRole() === 'provider'
+            ? $this->url('service.index')
+            : $this->url('home.index');
     }
 }

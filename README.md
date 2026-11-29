@@ -1,99 +1,30 @@
 # BookIt – Rezervačný systém služieb
 
-Janka Mamatejová
+BookIt je MVC webová aplikácia na vyhľadávanie služieb a vytváranie rezervácií. Verejné vyhľadávanie zachováva filtrovanie podľa služby, mesta, poskytovateľa a ceny, triedenie aj výber viacerých služieb s výpočtom celkovej ceny a trvania.
 
-5ZYI32
+## Spustenie
 
+Z koreňového priečinka projektu spustite Docker Compose:
 
-## Stručný opis projektu
-BookIt je webová aplikácia na vyhľadávanie poskytovateľov služieb a rezerváciu termínov. Je určená napríklad pre kaderníctva, nechtové štúdiá, lekárov a ich klientov.
+```powershell
+docker compose -f docker\docker-compose.yml --env-file docker\.env up -d
+```
 
-Poskytovatelia si môžu vytvoriť profil, spravovať ponuku služieb a dostupné termíny. Klienti si môžu prezerať profily poskytovateľov a rezervovať si termín s registráciou alebo bez nej.
+Aplikácia bude dostupná na `http://localhost/`, Adminer na `http://localhost:8080/`. Databáza sa pri prvom vytvorení kontajnera inicializuje SQL súborom `docker/sql/services.sql`. Pri existujúcej databáze treba tento SQL súbor spustiť alebo znovu vytvoriť databázový kontajner aj s jeho dátovým úložiskom, aby sa doplnili nové tabuľky a testovacie účty.
 
-## Role v projekte
+## Testovacie účty
 
-Návštevník: Vyhľadáva poskytovateľov, prezerá služby a rezervuje termíny bez registrácie.
+| Používateľské meno | Heslo | Rola |
+|---|---|---|
+| `test_customer` | `Customer123!` | `customer` – zákazník |
+| `test_provider` | `Provider123!` | `provider` – poskytovateľ |
 
-Registrovaný klient: Vytvára a spravuje svoje rezervácie.
+Heslá sú v SQL súbore uložené iba ako hashe vytvorené pomocou `password_hash()`.
 
-Poskytovateľ služby: Spravuje svoj profil, služby, dostupné termíny a rezervácie.
+## Oprávnenia rolí
 
-Administrátor: Spravuje používateľov a kontroluje obsah aplikácie.
+- **Zákazník** môže verejne vyhľadávať služby, vytvárať rezervácie a zobraziť iba vlastné rezervácie. Nemá prístup k správe služieb ani profilov poskytovateľov.
+- **Poskytovateľ** môže prezerať verejnú ponuku, spravovať iba služby priradené k svojmu profilu a upravovať iba tento profil. Nemôže vytvárať ani prezerať zákaznícke rezervácie.
+- **Neprihlásený návštevník** môže prezerať a filtrovať služby. Chránené akcie ho presmerujú na prihlásenie; prihlásený používateľ s nesprávnou rolou dostane HTTP 403.
 
-## Prípady použitia podľa rolí
-
-Návštevník: Vyhľadá poskytovateľa, prezrie si jeho služby a rezervuje termín.
-
-Registrovaný klient: Prihlási sa, zobrazí si svoje rezervácie a môže ich zrušiť.
-
-Poskytovateľ: Upraví profil, spravuje služby a termíny a zobrazuje rezervácie.
-
-Administrátor: Zobrazí používateľov a spravuje profily poskytovateľov.
-
-## Plánované entity
-
-Používateľ: Údaje o účte a používateľská rola.
-
-Profil poskytovateľa: Názov prevádzky, adresa, kontakt a popis.
-
-Služba: Názov, popis, cena a dĺžka trvania.
-
-Termín: Dátum, čas a dostupnosť.
-
-Rezervácia: Vybraný termín, údaje o klientovi a stav rezervácie.
-
-Fotografia: Súbory priradené k profilu poskytovateľa.
-
-## Vzťahy medzi entitami
-
-Jeden používateľ môže mať jeden profil poskytovateľa. Profil môže obsahovať viacero služieb, termínov a fotografií. Každý termín patrí ku konkrétnemu poskytovateľovi a službe a môže mať jednu aktívnu rezerváciu. Registrovaný klient môže mať viacero rezervácií.
-
-## Hlavné stránky aplikácie
-
-Domovská stránka: Vyhľadávanie poskytovateľov.
-
-Výsledky vyhľadávania: Zoznam poskytovateľov a filtrovanie.
-
-Profil poskytovateľa: Informácie, služby a dostupné termíny.
-
-Rezervácia: Výber termínu a zadanie údajov.
-
-Prihlásenie a registrácia: Správa používateľského účtu.
-
-Moje rezervácie: Prehľad rezervácií klienta.
-
-Dashboard poskytovateľa: Správa profilu, služieb a termínov.
-
-Administrácia: Správa používateľov a profilov.
-
-## Rozdelenie funkcionality
-
-Základné funkcie
-
-- Registrácia, prihlasovanie a používateľské role.
-
-- Správa profilov a služieb.
-
-- Vytváranie a správa dostupných termínov.
-
-- Rezervovanie a rušenie termínov.
-
-- Prehľad rezervácií.
-
-- Vyhľadávanie a filtrovanie poskytovateľov.
-
-- Validácia vstupov a kontrola oprávnení.
-
-- Nahrávanie a správa fotografií.
-
-Rozširujúce funkcie
-
-- Automatické generovanie termínov podľa otváracích hodín.
-
-- mailové potvrdenia a pripomienky.
-
-Kalendárové zobrazenie rezervácií.
-
-Hodnotenia a recenzie poskytovateľov.
-
-Zobrazenie prevádzok na mape.
+Pri vytváraní rezervácie sa vybrané služby ukladajú ako samostatné položky priradené k zákazníkovi; aplikácia zatiaľ neeviduje konkrétne dátumy ani časové sloty.

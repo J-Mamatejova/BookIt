@@ -2,6 +2,7 @@
 
 /** @var string $contentHTML */
 /** @var \Framework\Support\LinkGenerator $link */
+/** @var \Framework\Auth\AppUser $user */
 ?>
 <!DOCTYPE html>
 <html lang="sk">
@@ -17,13 +18,22 @@
     <nav class="main-nav" aria-label="Hlavná navigácia">
         <a href="<?= $link->url('home.index') ?>">Domov</a>
         <a href="<?= $link->url('home.index') ?>">Vyhľadať služby</a>
-        <a href="<?= $link->url('service.index') ?>">Správa služieb</a>
-        <a href="<?= $link->url('provider.index') ?>">Správa poskytovateľov</a>
-        <a href="<?= $link->url('home.index') ?>">Moje rezervácie</a>
+        <?php if (!$user->isLoggedIn() || $user->getRole() === 'customer'): ?>
+            <a href="<?= $link->url('home.reservations') ?>">Moje rezervácie</a>
+        <?php endif; ?>
     </nav>
     <div class="account-actions">
-        <a class="button" href="<?= App\Configuration::LOGIN_URL ?>">Prihlásiť sa</a>
-        <a class="button button-dark" href="<?= App\Configuration::LOGIN_URL ?>">Registrovať</a>
+        <?php if (!$user->isLoggedIn()): ?>
+            <a class="button" href="<?= $link->url('auth.login') ?>">Prihlásiť sa</a>
+            <a class="button button-dark" href="<?= $link->url('auth.register') ?>">Registrovať</a>
+        <?php else: ?>
+            <?php if ($user->getRole() === 'provider'): ?>
+                <a class="button" href="<?= $link->url('service.index') ?>">Moje služby</a>
+                <a class="button" href="<?= $link->url('provider.index') ?>">Profil poskytovateľa</a>
+            <?php endif; ?>
+            <span class="account-name"><?= e($user->getName()) ?></span>
+            <a class="button button-dark" href="<?= $link->url('auth.logout') ?>">Odhlásiť sa</a>
+        <?php endif; ?>
     </div>
 </header>
 
@@ -37,5 +47,6 @@
         <a href="#">Podmienky používania</a>
     </nav>
 </footer>
+<script src="<?= $link->asset('js/service-manager.js') ?>"></script>
 </body>
 </html>

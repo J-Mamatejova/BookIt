@@ -40,9 +40,10 @@
                         </td>
                         <td class="table-actions">
                             <a class="button" href="<?= htmlspecialchars($link->url('service.edit', ['id' => $service->id])) ?>">Upraviť</a>
-                            <a class="button danger-button"
-                               href="<?= htmlspecialchars($link->url('service.delete', ['id' => $service->id])) ?>"
-                               onclick="return confirm('Naozaj chcete vymazať túto službu?');">Vymazať</a>
+                            <form method="post" action="<?= htmlspecialchars($link->url('service.delete', ['id' => $service->id])) ?>"
+                                  onsubmit="return confirm('Naozaj chcete vymazať túto službu?');">
+                                <button class="button danger-button" type="submit">Vymazať</button>
+                            </form>
                         </td>
                     </tr>
                 <?php endforeach; ?>

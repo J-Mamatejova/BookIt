@@ -2,6 +2,9 @@
 
 namespace App\Controllers;
 
+use App\Models\Provider;
+use App\Models\Reservation;
+use App\Models\Service;
 use Framework\Core\BaseController;
 use Framework\Http\Request;
 use Framework\Http\Responses\Response;
@@ -18,16 +21,17 @@ use Framework\Http\Responses\Response;
 class HomeController extends BaseController
 {
     /**
-     * Authorizes controller actions based on the specified action name.
-     *
-     * In this implementation, all actions are authorized unconditionally.
+     * Keeps public pages open and limits reservation history to customers.
      *
      * @param string $action The action name to authorize.
-     * @return bool Returns true, allowing all actions.
+     * @return bool Whether the current user may access the requested action.
      */
     public function authorize(Request $request, string $action): bool
     {
-        return true;
+        if ($action === 'reservations') {
+            return $this->user->isLoggedIn() && $this->user->getRole() === 'customer';
+        }
+        return in_array($action, ['index', 'detail', 'contact'], true);
     }
 
     /**
@@ -39,7 +43,17 @@ class HomeController extends BaseController
      */
     public function index(Request $request): Response
     {
-        return $this->html();
+        return $this->html([
+            'services' => Service::getAll(orderBy: 'name ASC'),
+            'providers' => Provider::getAll(orderBy: 'name ASC'),
+        ]);
+    }
+
+    public function reservations(Request $request): Response
+    {
+        return $this->html([
+            'reservations' => Reservation::getForUser($this->user->getId()),
+        ]);
     }
 
     /**

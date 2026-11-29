@@ -2,39 +2,17 @@
 
 /** @var string|null $message */
 /** @var \Framework\Support\LinkGenerator $link */
-/** @var \Framework\Support\View $view */
-
-$view->setLayout('auth');
 ?>
 
-<div class="container">
-    <div class="row">
-        <div class="col-sm-9 col-md-7 col-lg-5 mx-auto">
-            <div class="card card-signin my-5">
-                <div class="card-body">
-                    <h5 class="card-title text-center">Username</h5>
-                    <div class="text-center text-danger mb-3">
-                        <?= e($message ?? null) ?>
-                    </div>
-                    <form class="form-signin" method="post" action="<?= $link->url("login") ?>">
-                        <div class="form-label-group mb-3">
-                            <label for="username" class="form-label">Username</label>
-                            <input name="username" type="text" id="username" class="form-control" placeholder="Username"
-                                   required autofocus>
-                        </div>
-
-                        <div class="form-label-group mb-3">
-                            <label for="password" class="form-label">Password</label>
-                            <input name="password" type="password" id="password" class="form-control"
-                                   placeholder="Password" required>
-                        </div>
-                        <div class="text-center">
-                            <button class="btn btn-primary" type="submit" name="submit">Log in
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
+<main class="page-content narrow-content">
+    <h1>Prihlásenie</h1>
+    <?php if ($message !== null): ?><p class="form-error"><?= e($message) ?></p><?php endif; ?>
+    <form class="service-form" method="post" action="<?= e($link->url('auth.login')) ?>">
+        <label for="username">Používateľské meno alebo e-mail</label>
+        <input name="username" type="text" id="username" maxlength="190" autocomplete="username" required autofocus>
+        <label for="password">Heslo</label>
+        <input name="password" type="password" id="password" autocomplete="current-password" required>
+        <button class="button-dark" type="submit" name="submit" value="1">Prihlásiť sa</button>
+    </form>
+    <p>Ešte nemáte účet? <a href="<?= e($link->url('auth.register')) ?>">Registrovať sa</a></p>
+</main>
