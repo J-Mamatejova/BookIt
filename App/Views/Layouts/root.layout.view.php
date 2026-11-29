@@ -17,9 +17,7 @@
     <nav class="main-nav" aria-label="Hlavná navigácia">
         <a href="<?= $link->url('home.index') ?>">Domov</a>
         <a href="<?= $link->url('home.index') ?>">Vyhľadať služby</a>
-        <a href="<?= $link->url('service.index') ?>">Správa služieb</a>
-        <a href="<?= $link->url('provider.index') ?>">Správa poskytovateľov</a>
-        <a href="<?= $link->url('home.index') ?>">Moje rezervácie</a>
+        <a href="<?= $link->url('home.reservations') ?>">Moje rezervácie</a>
     </nav>
     <div class="account-actions">
         <a class="button" href="<?= App\Configuration::LOGIN_URL ?>">Prihlásiť sa</a>
@@ -37,5 +35,6 @@
         <a href="#">Podmienky používania</a>
     </nav>
 </footer>
+<script src="<?= $link->asset('js/service-manager.js') ?>"></script>
 </body>
 </html>

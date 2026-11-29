@@ -1,22 +1,49 @@
 <?php
 
 /** @var \Framework\Support\LinkGenerator $link */
+/** @var \App\Models\Service[] $services */
+/** @var \App\Models\Provider[] $providers */
+
+$serviceData = [];
+foreach ($services as $service) {
+    $provider = $service->getProvider();
+    $serviceData[] = [
+        'id' => (int)$service->id,
+        'name' => $service->name,
+        'description' => $service->description,
+        'price' => (float)$service->price,
+        'duration' => (int)$service->duration,
+        'providerId' => $provider !== null ? (int)$provider->id : 0,
+        'providerName' => $provider !== null ? $provider->name : 'Nepriradený',
+        'address' => $provider !== null ? $provider->address : '',
+        'city' => $provider !== null ? $provider->city : '',
+    ];
+}
+$jsonData = json_encode($serviceData, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
 ?>
 <main class="page-content">
     <section aria-labelledby="search-title">
         <h1 id="search-title">Vyhľadať služby</h1>
         <p class="lead">Nájdite poskytovateľa vo svojom okolí a rezervujte si termín.</p>
-        <form class="search-form" action="<?= $link->url('home.index') ?>" method="get">
+        <form class="search-form" id="search-form" action="<?= $link->url('home.index') ?>" method="get">
             <div class="field">
-                <label for="service">Služba alebo poskytovateľ</label>
-                <input id="service" name="service" type="search" placeholder="Napr. kaderníctvo, masáž, autoservis">
+                <label for="service-search">Názov služby</label>
+                <input id="service-search" name="service" type="search" placeholder="Napr. masáž, strih, manikúra">
             </div>
             <div class="field">
                 <label for="city">Mesto alebo obec</label>
                 <select id="city" name="city">
-                    <option>Bratislava</option>
-                    <option>Žilina</option>
-                    <option>Košice</option>
+                    <option value="all">Všetky mestá</option>
+                    <?php
+                    $cities = [];
+                    foreach ($providers as $provider) {
+                        $cities[$provider->city] = $provider->city;
+                    }
+                    ksort($cities);
+                    foreach ($cities as $city):
+                    ?>
+                        <option value="<?= htmlspecialchars($city) ?>"><?= htmlspecialchars($city) ?></option>
+                    <?php endforeach; ?>
                 </select>
             </div>
             <button class="button-dark" type="submit">Vyhľadať</button>
@@ -27,119 +54,59 @@
         <aside class="filter-box" aria-label="Filtre vyhľadávania">
             <div class="filter-heading">
                 <h2>Filtre</h2>
-                <a href="<?= $link->url('home.index') ?>">Vymazať</a>
+                <button type="button" id="clear-filters" class="text-button">Vymazať</button>
             </div>
             <div class="field">
-                <label for="category">Kategória</label>
-                <select id="category">
-                    <option>Všetky služby</option>
-                </select>
-            </div>
-            <div class="field">
-                <label for="date">Dátum</label>
-                <select id="date">
-                    <option>Vyberte dátum</option>
+                <label for="provider-filter">Poskytovateľ</label>
+                <select id="provider-filter">
+                    <option value="all">Všetci poskytovatelia</option>
+                    <?php foreach ($providers as $provider): ?>
+                        <option value="<?= (int)$provider->id ?>"><?= htmlspecialchars($provider->name) ?></option>
+                    <?php endforeach; ?>
                 </select>
             </div>
             <div class="field">
                 <label for="price">Cena</label>
                 <select id="price">
-                    <option>Bez obmedzenia</option>
+                    <option value="all">Bez obmedzenia</option>
+                    <option value="under25">Do 25 €</option>
+                    <option value="25to50">25 € až 50 €</option>
+                    <option value="over50">Nad 50 €</option>
                 </select>
             </div>
-            <div class="field">
-                <label for="rating">Hodnotenie</label>
-                <select id="rating">
-                    <option>Všetky hodnotenia</option>
-                </select>
-            </div>
-            <label class="checkbox">
-                <input type="checkbox" name="today">
-                Len voľné termíny dnes
-            </label>
-            <button class="full-button" type="button">Použiť filtre</button>
+            <button class="full-button" id="apply-filters" type="button">Použiť filtre</button>
         </aside>
 
         <section aria-labelledby="results-title">
             <div class="results-heading">
-                <h2 id="results-title">6 poskytovateľov v Bratislave</h2>
+                <h2 id="results-title">Ponúkané služby</h2>
                 <label class="sort">Zoradiť podľa
-                    <select>
-                        <option>Odporúčané</option>
-                        <option>Najlacnejšie</option>
-                        <option>Najlepšie hodnotené</option>
+                    <select id="service-sort">
+                        <option value="name-asc">Názov A-Z</option>
+                        <option value="price-asc">Cena vzostupne</option>
+                        <option value="price-desc">Cena zostupne</option>
+                        <option value="duration-asc">Trvanie služby</option>
                     </select>
                 </label>
             </div>
-            <div class="cards">
-                <article class="card">
-                    <div class="placeholder"><span>Fotografia prevádzky</span></div>
-                    <div class="card-body">
-                        <div class="card-category">Kaderníctvo</div>
-                        <h3>Kaderníctvo Andrea</h3>
-                        <div class="card-address">Ružinov, Záhradnícka 42</div>
-                        <div class="card-price"><span>☆ 4,8 (124 hodnotení)</span><strong>od 18 €</strong></div>
-                        <div class="availability">Voľný termín: Dnes o 14:30</div>
-                        <a class="button" href="<?= $link->url('home.detail') ?>">Zobraziť termíny</a>
-                    </div>
-                </article>
-                <article class="card">
-                    <div class="placeholder"><span>Fotografia prevádzky</span></div>
-                    <div class="card-body">
-                        <div class="card-category">Masáže</div>
-                        <h3>Masáže Harmónia</h3>
-                        <div class="card-address">Staré Mesto, Špitálska 12</div>
-                        <div class="card-price"><span>☆ 4,9 (86 hodnotení)</span><strong>od 35 €</strong></div>
-                        <div class="availability">Voľný termín: Zajtra o 10:00</div>
-                        <a class="button" href="<?= $link->url('home.detail') ?>">Zobraziť termíny</a>
-                    </div>
-                </article>
-                <article class="card">
-                    <div class="placeholder"><span>Fotografia prevádzky</span></div>
-                    <div class="card-body">
-                        <div class="card-category">Kozmetika</div>
-                        <h3>Kozmetika Lucia</h3>
-                        <div class="card-address">Petržalka, Šustekova 8</div>
-                        <div class="card-price"><span>☆ 4,7 (63 hodnotení)</span><strong>od 25 €</strong></div>
-                        <div class="availability">Voľný termín: Zajtra o 13:00</div>
-                        <a class="button" href="<?= $link->url('home.detail') ?>">Zobraziť termíny</a>
-                    </div>
-                </article>
-                <article class="card">
-                    <div class="placeholder"><span>Fotografia prevádzky</span></div>
-                    <div class="card-body">
-                        <div class="card-category">Holičstvo</div>
-                        <h3>Pánske holičstvo Jozef</h3>
-                        <div class="card-address">Nové Mesto, Vajnorská 21</div>
-                        <div class="card-price"><span>☆ 4,9 (97 hodnotení)</span><strong>od 16 €</strong></div>
-                        <div class="availability">Voľný termín: Dnes o 16:00</div>
-                        <a class="button" href="<?= $link->url('home.detail') ?>">Zobraziť termíny</a>
-                    </div>
-                </article>
-                <article class="card">
-                    <div class="placeholder"><span>Fotografia prevádzky</span></div>
-                    <div class="card-body">
-                        <div class="card-category">Manikúra a pedikúra</div>
-                        <h3>Nechtové štúdio Nina</h3>
-                        <div class="card-address">Dúbravka, Saratovská 6</div>
-                        <div class="card-price"><span>☆ 4,6 (48 hodnotení)</span><strong>od 22 €</strong></div>
-                        <div class="availability">Voľný termín: Zajtra o 09:30</div>
-                        <a class="button" href="<?= $link->url('home.detail') ?>">Zobraziť termíny</a>
-                    </div>
-                </article>
-                <article class="card">
-                    <div class="placeholder"><span>Fotografia prevádzky</span></div>
-                    <div class="card-body">
-                        <div class="card-category">Autoservis</div>
-                        <h3>Autoservis Novák</h3>
-                        <div class="card-address">Ružinov, Galvaniho 15</div>
-                        <div class="card-price"><span>☆ 4,8 (112 hodnotení)</span><strong>od 30 €</strong></div>
-                        <div class="availability">Voľný termín: Zajtra o 08:00</div>
-                        <a class="button" href="<?= $link->url('home.detail') ?>">Zobraziť termíny</a>
-                    </div>
-                </article>
-            </div>
-            <p class="results-count">Zobrazených 6 zo 6 poskytovateľov</p>
+
+            <section class="selection-panel" aria-labelledby="selection-title">
+                <div>
+                    <h3 id="selection-title">Môj výber</h3>
+                    <p id="selection-empty">Zatiaľ ste nevybrali žiadnu službu.</p>
+                    <div id="selected-service-list"></div>
+                </div>
+                <div class="selection-summary" aria-live="polite">
+                    <strong>Počet: <span id="selected-count">0</span></strong>
+                    <strong>Cena: <span id="selected-price">0,00 €</span></strong>
+                    <strong>Trvanie: <span id="selected-duration">0 min</span></strong>
+                </div>
+            </section>
+
+            <div class="cards" id="service-cards"></div>
+            <p class="no-results" id="no-results" hidden>Nenašli sa žiadne služby pre zadané filtre.</p>
+            <p class="results-count" id="results-count"></p>
         </section>
     </div>
+    <script id="service-data" type="application/json"><?= $jsonData ?></script>
 </main>

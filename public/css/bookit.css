@@ -259,6 +259,53 @@ h2 {
     width: 100%;
 }
 
+.text-button {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    padding: 4px;
+}
+
+.selection-panel {
+    align-items: start;
+    background: var(--light);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    display: grid;
+    gap: 20px;
+    grid-template-columns: 1fr 220px;
+    margin-bottom: 26px;
+    padding: 20px;
+}
+
+.selection-panel h3 {
+    margin-bottom: 8px;
+}
+
+.selection-summary {
+    display: grid;
+    gap: 8px;
+}
+
+.selected-service-item {
+    align-items: center;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 12px;
+    justify-content: space-between;
+    padding: 10px 0;
+}
+
+.remove-service {
+    padding: 6px 10px;
+}
+
+.no-results {
+    background: var(--light);
+    border: 1px solid var(--border);
+    padding: 18px;
+}
+
 .results-heading {
     align-items: center;
     display: flex;
@@ -650,6 +697,10 @@ h2 {
     }
 
     .cards {
+        grid-template-columns: 1fr;
+    }
+
+    .selection-panel {
         grid-template-columns: 1fr;
     }
 

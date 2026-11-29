@@ -2,6 +2,8 @@
 
 namespace App\Controllers;
 
+use App\Models\Provider;
+use App\Models\Service;
 use Framework\Core\BaseController;
 use Framework\Http\Request;
 use Framework\Http\Responses\Response;
@@ -38,6 +40,14 @@ class HomeController extends BaseController
      * @return Response The response object containing the rendered HTML for the home page.
      */
     public function index(Request $request): Response
+    {
+        return $this->html([
+            'services' => Service::getAll(orderBy: 'name ASC'),
+            'providers' => Provider::getAll(orderBy: 'name ASC'),
+        ]);
+    }
+
+    public function reservations(Request $request): Response
     {
         return $this->html();
     }
